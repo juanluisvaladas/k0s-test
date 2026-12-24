@@ -18,7 +18,10 @@ on:
 # input in a way that allows code injection. All steps use the backport token
 # for repository access.
 
-permissions: {}
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
 
 jobs:
   backport:
@@ -42,7 +45,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          token: ${{ secrets.GH_BACKPORT_TOKEN }}
+          token: ${{ github.token }}
 
       - name: Setup Mergiraf
         env:
@@ -62,7 +65,7 @@ jobs:
       - name: Determine original PR title
         id: original-pr
         env:
-          GH_TOKEN: ${{ secrets.GH_BACKPORT_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ inputs.pull_number || github.event.pull_request.number }}
         run: |
           title="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '.title | sub("^(\\[Backport [^\\]]+\\]\\s*)+"; "")')"
@@ -72,7 +75,7 @@ jobs:
         uses: korthout/backport-action@9dce6d167545b056008566103faa694b173d3b3f # v5.1.0
         with:
           # Inputs documented here: https://github.com/korthout/backport-action?tab=readme-ov-file#inputs
-          github_token: ${{ secrets.GH_BACKPORT_TOKEN }}
+          github_token: ${{ github.token }}
           github_workspace: ${{ github.workspace }}
           source_pr_number: ${{ inputs.pull_number }}
           target_branches: ${{ inputs.target_branches }}
